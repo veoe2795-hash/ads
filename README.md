@@ -95,3 +95,16 @@ npm start        # Starts Node.js server (set "start": "node server.ts" or compi
 ```
 
 For Railway / PostgreSQL deployment, see `db/postgres-schema.sql` for the relational reference schema and configure `CREDENTIALS_ENCRYPTION_KEY`, `ADMIN_OWNER_EMAIL`, and `ADMIN_OWNER_PASSWORD` in your service variables.
+
+---
+
+## Firebase Integration (`src/firebase/firebase.js`)
+- All client-side Firebase initialization (**Firebase App**, **Authentication**, **Cloud Firestore**) lives in **`src/firebase/firebase.js`**.
+- To switch Firebase projects or update keys later, edit `firebaseConfig` in **`src/firebase/firebase.js`** (or override with `VITE_FIREBASE_*` environment variables). The Express backend (`server.ts`) automatically reads `projectId` from `src/firebase/firebase.js` (or `FIREBASE_PROJECT_ID`) to verify Auth ID tokens.
+- Required Firebase Console setup for your project (`klik-ads-ba7cc`):
+  1. **Authentication → Sign-in method**: Enable **Email/Password** (and optionally **Google**).
+  2. **Authentication → Settings → Authorized domains**: Add your development/production app hostnames.
+  3. **Cloud Firestore**: Create the `(default)` database.
+  4. **Firestore Security Rules**: Review and publish `/firestore.rules` in Firebase Console → Firestore Database → Rules.
+- **OTP Login** stays **OFF** by default until a real SMS provider is configured in Admin Panel.
+

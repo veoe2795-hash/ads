@@ -151,10 +151,21 @@ export function AuthPages({ mode, settings, onNavigate, onAuthenticated }: AuthP
         }
       }
     } catch (err) {
+      const code = (err as { code?: string })?.code || '';
       const msg = err instanceof Error ? err.message : 'Authentication failed.';
-      if (msg.includes('operation-not-allowed')) {
+      if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
         setError(
-          'Email/Password sign-in is not yet enabled in Firebase Console. Use "Continue with Google" below, or enable Email/Password under Firebase Auth → Sign-in method.',
+          'Email/Password sign-in is not yet enabled in your Firebase Console. Go to Authentication → Sign-in method → enable Email/Password (or use Google sign-in if enabled).',
+        );
+      } else if (code === 'auth/email-already-in-use' || msg.includes('email-already-in-use')) {
+        setError('An account with this email already exists. Please sign in or use Forgot Password.');
+      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        setError('Incorrect email or password. Please check your details and try again.');
+      } else if (code === 'auth/weak-password') {
+        setError('Password is too weak. Please choose at least 6 characters.');
+      } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        setError(
+          'This domain is not authorized in your Firebase project yet. Add it under Firebase Console → Authentication → Settings → Authorized domains.',
         );
       } else {
         setError(msg.replace('Firebase: ', ''));

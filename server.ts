@@ -66,11 +66,32 @@ const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
 const DEFAULT_ADMIN_EMAIL = 'veoe2795@gmail.com';
 
+function resolveFirebaseProjectId(): string {
+  if (process.env.FIREBASE_PROJECT_ID?.trim()) {
+    return process.env.FIREBASE_PROJECT_ID.trim();
+  }
+  try {
+    const firebaseJsPath = path.resolve(process.cwd(), 'src', 'firebase', 'firebase.js');
+    if (fs.existsSync(firebaseJsPath)) {
+      const content = fs.readFileSync(firebaseJsPath, 'utf8');
+      const envMatch = content.match(/projectId\s*:\s*[^|]*\|\|\s*['"]([a-z0-9-]+)['"]/);
+      if (envMatch?.[1]) return envMatch[1];
+      const directMatch = content.match(/projectId\s*:\s*['"]([a-z0-9-]+)['"]/);
+      if (directMatch?.[1]) return directMatch[1];
+    }
+  } catch {
+    // Fall back safely to config file
+  }
+  return firebaseConfig.projectId;
+}
+
+const FIREBASE_PROJECT_ID = resolveFirebaseProjectId();
+
 // Initialize Firebase Admin ONLY for zero-IAM cryptographic verifyIdToken()
 const adminApp = getApps().length
   ? getApp()
   : initializeApp({
-      projectId: firebaseConfig.projectId,
+      projectId: FIREBASE_PROJECT_ID,
     });
 const adminAuth = getAuth(adminApp);
 

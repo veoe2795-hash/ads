@@ -11,8 +11,10 @@ import {
   LogOut,
   Save,
   Link2,
+  Database,
 } from 'lucide-react';
 import { StatusTag } from './Icons.tsx';
+import { checkFirestoreConnection } from '../firebase/firebase.js';
 
 export type AdminFetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -294,6 +296,13 @@ export function AdminSecurityView({
 }) {
   const [me, setMe] = useState<AdminMeResponse | null>(null);
   const [events, setEvents] = useState<SecurityEvent[]>([]);
+  const [fbStatus, setFbStatus] = useState<{
+    connected: boolean;
+    projectId: string;
+    databaseId: string;
+    errorCode?: string;
+    errorMessage?: string;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -304,9 +313,10 @@ export function AdminSecurityView({
   const loadSecurity = async () => {
     setLoading(true);
     try {
-      const [meRes, evRes] = await Promise.all([
+      const [meRes, evRes, conn] = await Promise.all([
         adminFetch('/api/admin/auth/me'),
         adminFetch('/api/admin/security/events'),
+        checkFirestoreConnection(),
       ]);
       if (meRes.ok) {
         setMe(await meRes.json());
@@ -315,6 +325,7 @@ export function AdminSecurityView({
         const data = await evRes.json();
         setEvents(data.events || []);
       }
+      setFbStatus(conn);
     } finally {
       setLoading(false);
     }
@@ -442,6 +453,39 @@ export function AdminSecurityView({
               <Link2 className="h-3.5 w-3.5" />
               Link Owner Google Account
             </button>
+          )}
+        </div>
+      </div>
+
+      {/* Live Firebase Project & Firestore Connection Check (honest real-time probe) */}
+      <div className="klik-card-frame rounded-2xl p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B1E4B]">
+            <Database className="h-4 w-4 text-[#0B5CFF]" />
+            Firebase Project Connection
+            {fbStatus && (
+              <span
+                className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full ${
+                  fbStatus.connected
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-rose-50 text-rose-700 border border-rose-200'
+                }`}
+              >
+                {fbStatus.connected ? 'Reachable' : 'Not Reachable'}
+              </span>
+            )}
+          </div>
+          <p className="text-[11.5px] text-[#52658A]">
+            Project: <span className="font-mono font-semibold text-[#0B1E4B]">{fbStatus?.projectId || 'Checking...'}</span>
+            {' · '}Database: <span className="font-mono font-semibold text-[#0B1E4B]">{fbStatus?.databaseId || '(default)'}</span>
+            {' · '}Config file: <span className="font-mono text-[#0B1E4B]">src/firebase/firebase.js</span>
+          </p>
+          {fbStatus && !fbStatus.connected && (
+            <p className="text-[11.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mt-1.5">
+              <strong>Firestore Error [{fbStatus.errorCode}]:</strong> {fbStatus.errorMessage} — Ensure the{' '}
+              <span className="font-mono">(default)</span> Firestore database is created in Firebase Console and rules from{' '}
+              <span className="font-mono">firestore.rules</span> are published.
+            </p>
           )}
         </div>
       </div>

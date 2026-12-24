@@ -1,22 +1,36 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
-  getAuth,
   GoogleAuthProvider,
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
+  sendEmailVerification,
   updateProfile,
   signOut,
 } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import {
+  app,
+  auth,
+  db,
+  googleProvider,
+  firebaseConfig,
+  FIREBASE_PROJECT_ID,
+  FIRESTORE_DATABASE_ID,
+  checkFirestoreConnection,
+} from '../firebase/firebase.js';
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export {
+  app,
+  auth,
+  db,
+  googleProvider,
+  firebaseConfig,
+  FIREBASE_PROJECT_ID,
+  FIRESTORE_DATABASE_ID,
+  checkFirestoreConnection,
+  GoogleAuthProvider,
+};
 
-export const googleProvider = new GoogleAuthProvider();
 export const ADMIN_EMAIL = 'veoe2795@gmail.com';
 
 export enum OperationType {
@@ -71,14 +85,14 @@ export function handleFirestoreError(
   throw new Error(JSON.stringify(errInfo));
 }
 
-export async function testFirestoreConnection(): Promise<void> {
-  try {
-    await getDocFromServer(doc(db, 'publicSettings', 'site'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
+export async function testFirestoreConnection() {
+  const status = await checkFirestoreConnection();
+  if (!status.connected) {
+    console.warn(
+      `Cloud Firestore (${status.projectId}/${status.databaseId}) connection check failed [${status.errorCode}]: ${status.errorMessage}`,
+    );
   }
+  return status;
 }
 
 export const signInWithGoogle = () => signInWithPopup(auth, googleProvider);
@@ -89,6 +103,8 @@ export const registerWithEmail = async (email: string, password: string, display
   if (displayName.trim()) {
     await updateProfile(cred.user, { displayName: displayName.trim() });
   }
+  // Best-effort verification email so owner/customer can verify their email address.
+  void sendEmailVerification(cred.user).catch(() => undefined);
   return cred;
 };
 export const resetPasswordEmail = (email: string) => sendPasswordResetEmail(auth, email);

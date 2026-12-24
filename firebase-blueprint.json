@@ -1,0 +1,320 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator account mapped by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "manager"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer account profile isolated to owner and admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsapp": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["active", "blocked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "status", "createdAt", "updatedAt"]
+    },
+    "PublicSetting": {
+      "title": "PublicSetting",
+      "description": "Public website branding, content, navigation, theme, and feature flags without secrets.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 64 },
+        "payload": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["key", "payload", "updatedAt"]
+    },
+    "PricingPackage": {
+      "title": "PricingPackage",
+      "description": "Advertising package definition managed from Admin Panel.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "platform": { "type": "string", "enum": ["meta", "google", "youtube", "multi"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "adBudgetInr": { "type": "number" },
+        "serviceFeeInr": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "features": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "platform", "adBudgetInr", "serviceFeeInr", "durationDays", "enabled"]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Reusable CMS item for services, business categories, FAQs, or testimonials.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 180 },
+        "subtitle": { "type": "string", "maxLength": 240 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "meta": { "type": "string", "maxLength": 200 },
+        "enabled": { "type": "boolean" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["title", "enabled", "sortOrder"]
+    },
+    "AdOrder": {
+      "title": "AdOrder",
+      "description": "Customer advertising order created through the 8-step Create Ad wizard.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "platform": { "type": "string", "enum": ["meta", "google", "youtube"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "objective": { "type": "string", "maxLength": 80 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "businessDescription": { "type": "string", "maxLength": 1200 },
+        "websiteUrl": { "type": "string", "maxLength": 300 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "contactNumber": { "type": "string", "maxLength": 30 },
+        "location": { "type": "string", "maxLength": 160 },
+        "targetAudience": { "type": "string", "maxLength": 300 },
+        "targetAgeGroup": { "type": "string", "maxLength": 60 },
+        "preferredLanguage": { "type": "string", "maxLength": 60 },
+        "adHeadline": { "type": "string", "maxLength": 140 },
+        "adDescription": { "type": "string", "maxLength": 600 },
+        "callToAction": { "type": "string", "maxLength": 60 },
+        "creativeUrl": { "type": "string", "maxLength": 500 },
+        "creativeName": { "type": "string", "maxLength": 200 },
+        "creativeType": { "type": "string", "enum": ["image", "video", "none"] },
+        "packageId": { "type": "string", "maxLength": 128 },
+        "packageName": { "type": "string", "maxLength": 120 },
+        "adBudgetInr": { "type": "number" },
+        "serviceFeeInr": { "type": "number" },
+        "taxInr": { "type": "number" },
+        "totalAmountInr": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "orderStatus": { "type": "string", "enum": ["pending_payment", "under_review", "approved", "campaign_created", "active", "rejected", "completed"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending", "paid", "failed", "refunded"] },
+        "razorpayOrderId": { "type": "string", "maxLength": 120 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber", "userId", "customerEmail", "platform", "category", "objective",
+        "businessName", "contactNumber", "location", "adHeadline", "adBudgetInr",
+        "serviceFeeInr", "taxInr", "totalAmountInr", "durationDays", "orderStatus",
+        "paymentStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Recorded payment transaction separating ad spend, agency fee, tax, and refund amounts.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "gateway": { "type": "string", "enum": ["razorpay", "manual_admin"] },
+        "razorpayOrderId": { "type": "string", "maxLength": 120 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 120 },
+        "adBudgetInr": { "type": "number" },
+        "serviceFeeInr": { "type": "number" },
+        "taxInr": { "type": "number" },
+        "refundInr": { "type": "number" },
+        "totalAmountInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "status": { "type": "string", "enum": ["created", "pending", "paid", "failed", "refunded"] },
+        "verifiedByServer": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "orderNumber", "userId", "gateway", "adBudgetInr",
+        "serviceFeeInr", "taxInr", "totalAmountInr", "currency", "status",
+        "verifiedByServer", "createdAt", "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Ad campaign linked to an approved order and managed by authorized admins.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "platform": { "type": "string", "enum": ["meta", "google", "youtube"] },
+        "platformCampaignId": { "type": "string", "maxLength": 120 },
+        "integrationStatus": {
+          "type": "string",
+          "enum": ["not_connected", "pending_authorization", "connected", "api_error", "campaign_created", "campaign_active"]
+        },
+        "campaignStatus": {
+          "type": "string",
+          "enum": ["draft", "pending_review", "created", "active", "paused", "rejected", "completed"]
+        },
+        "budgetInr": { "type": "number" },
+        "actualSpendInr": { "type": "number" },
+        "leadsCount": { "type": "number" },
+        "clicksCount": { "type": "number" },
+        "impressionsCount": { "type": "number" },
+        "metricsAvailable": { "type": "boolean" },
+        "rejectionReason": { "type": "string", "maxLength": 600 },
+        "apiResponseSummary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "orderNumber", "userId", "platform", "integrationStatus",
+        "campaignStatus", "budgetInr", "metricsAvailable", "createdAt", "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Account-scoped customer or admin notification.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "audience": { "type": "string", "enum": ["customer", "admin"] },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "payment", "campaign", "support", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "audience", "title", "message", "type", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Authenticated customer support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "customerEmail", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Public contact form enquiry readable only by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "businessType": { "type": "string", "maxLength": 100 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "contacted", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "target": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "target", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profile records."
+    },
+    "/publicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PublicSetting" },
+      "description": "Public website CMS content, branding, theme, and navigation settings."
+    },
+    "/privateSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PublicSetting" },
+      "description": "Admin-only settings such as OTP flags, API config metadata, drafts, and revert snapshots."
+    },
+    "/packages/{packageId}": {
+      "schema": { "$ref": "#/entities/PricingPackage" },
+      "description": "Pricing packages."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Agency services."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Business categories."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Help center FAQs."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Customer testimonials."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/AdOrder" },
+      "description": "Customer advertising orders."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment ledger records."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Managed ad campaigns."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User and admin notifications."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Public contact form enquiries."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log records."
+    }
+  }
+}

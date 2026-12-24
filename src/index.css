@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-klik-navy: #0B1E4B;
+  --color-klik-deep: #071940;
+  --color-klik-blue: #0B5CFF;
+  --color-klik-blue-dark: #0047D4;
+  --color-klik-sky: #EAF3FF;
+  --color-klik-ice: #F4F8FF;
+  --color-klik-border: #D7E5FB;
+}
+
+:root {
+  --klik-primary: #0B5CFF;
+  --klik-navy: #0B1E4B;
+  --klik-page-bg: #F4F8FF;
+  --klik-card-border: #D7E5FB;
+  --klik-card-radius: 16px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--klik-page-bg);
+    color: var(--klik-navy);
+    margin: 0;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: var(--klik-primary);
+  }
+}
+
+.klik-hero-bg {
+  background:
+    radial-gradient(ellipse 65% 85% at 48% 58%, #E1F0FF 0%, rgba(225, 240, 255, 0.4) 45%, transparent 72%),
+    linear-gradient(125deg, #F3F8FF 0%, #E7F2FF 38%, #D4E8FF 72%, #E5F1FF 100%);
+}
+
+.klik-btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--klik-primary) 86%, white) 0%, var(--klik-primary) 60%, color-mix(in srgb, var(--klik-primary) 85%, black) 100%);
+  box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--klik-primary) 50%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), filter 180ms ease;
+}
+
+.klik-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px color-mix(in srgb, var(--klik-primary) 58%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  filter: brightness(1.03);
+}
+
+.klik-btn-primary:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+.klik-card-frame {
+  background: #FFFFFF;
+  border: 1px solid var(--klik-card-border);
+  border-radius: var(--klik-card-radius);
+  box-shadow: 0 8px 28px -12px rgba(11, 30, 75, 0.10);
+}
+
+.klik-subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.klik-subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.klik-subtle-scroll::-webkit-scrollbar-thumb {
+  background: #CBD9F0;
+  border-radius: 999px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes klikFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-klik-enter {
+  animation: klikFadeUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+[data-klik-motion="off"] .animate-klik-enter,
+[data-klik-motion="off"] .klik-btn-primary {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-klik-enter {
+    animation: none;
+  }
+  .klik-btn-primary {
+    transition: none;
+  }
+}

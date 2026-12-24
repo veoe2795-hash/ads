@@ -1,0 +1,6 @@
+{
+  "name": "Klik Ads – Grow Your Business Online",
+  "description": "Full-stack digital advertising agency platform for launching and managing Meta Ads, Google Ads, and YouTube Ads campaigns with a customer dashboard and complete admin control center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
